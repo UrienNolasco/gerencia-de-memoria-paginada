@@ -1,0 +1,15 @@
+# Caso Básico 1: Acessos Sequenciais
+# Testa o comportamento quando acessamos endereços em sequência
+# Esperado: Poucos page faults iniciais, depois TLB hits ao repetir
+
+0
+1024
+2048
+3072
+4096
+5120
+6144
+7168
+8192
+9216
+

@@ -1,0 +1,35 @@
+# Caso Extremo 4: Acessos Aleatórios e Esparsos
+# Endereços muito distantes uns dos outros
+# Testa comportamento com localidade espacial muito baixa
+# Esperado: Muitos page faults e TLB misses
+
+0
+5000
+15000
+25000
+35000
+45000
+55000
+60000
+1000
+12000
+22000
+32000
+42000
+52000
+62000
+2000
+13000
+23000
+33000
+43000
+53000
+63000
+3000
+14000
+24000
+34000
+44000
+54000
+64000
+

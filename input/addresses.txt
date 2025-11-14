@@ -1,0 +1,117 @@
+# Arquivo de endereços virtuais de exemplo
+# Cada linha contém um endereço virtual (em decimal)
+# Espaço virtual: 0 a 65535 (2^16)
+#
+# Segmentos:
+# - .text: 0 a 4095
+# - .data: 4096 a 6143
+# - .bss: 6144 a ~61439 (restante)
+# - .stack: 61440 a 65535
+#
+# Este arquivo contém endereços variados em diferentes segmentos
+# e alguns endereços repetidos para testar a eficiência da TLB
+
+# Segmento .text (código do programa)
+0
+1024
+2048
+3072
+4095
+
+# Endereços repetidos em .text para testar TLB hits
+0
+1024
+2048
+
+# Segmento .data (dados inicializados)
+4096
+5120
+6143
+
+# Repetindo endereços em .data
+4096
+5120
+
+# Segmento .bss (dados não inicializados)
+8192
+16384
+32768
+49152
+
+# Endereços repetidos em .bss
+8192
+16384
+
+# Segmento .stack (pilha - cresce para baixo)
+65535
+65024
+64512
+64000
+63488
+
+# Repetindo endereços em .stack
+65535
+65024
+
+# Sequência de endereços para testar page faults
+100
+200
+300
+400
+500
+600
+700
+800
+900
+1000
+
+# Mais alguns endereços variados
+1536
+2560
+3584
+4608
+5632
+6656
+7680
+8704
+9728
+10752
+
+# Repetindo alguns para verificar TLB hits
+100
+200
+300
+400
+500
+
+# Endereços maiores (próximos ao final do espaço virtual)
+60000
+60500
+61000
+61500
+62000
+62500
+63000
+63500
+
+# Alguns endereços aleatórios em diferentes segmentos
+50
+150
+250
+350
+450
+550
+650
+750
+850
+950
+
+# Endereços no limite dos segmentos
+4095
+4096
+6143
+6144
+61439
+61440
+65534
+65535

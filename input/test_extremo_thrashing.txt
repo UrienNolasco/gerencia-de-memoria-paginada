@@ -1,0 +1,68 @@
+# Caso Extremo 1: Thrashing (Excesso de Page Faults)
+# Acessa mais páginas únicas do que frames disponíveis (16 frames)
+# Causa muitos page faults porque precisa fazer swap constantemente
+# Esperado: Taxa muito alta de page faults (>50%), muitos swaps
+
+# Acessa 30 páginas diferentes (mais do que os 16 frames disponíveis)
+# Padrão: 0, 1, 2, ..., 29, depois repete
+0
+1024
+2048
+3072
+4096
+5120
+6144
+7168
+8192
+9216
+10240
+11264
+12288
+13312
+14336
+15360
+16384
+17408
+18432
+19456
+20480
+21504
+22528
+23552
+24576
+25600
+26624
+27648
+28672
+29696
+# Agora repete o padrão, causando thrashing
+0
+1024
+2048
+3072
+4096
+5120
+6144
+7168
+8192
+9216
+10240
+11264
+12288
+13312
+14336
+15360
+16384
+17408
+18432
+19456
+20480
+21504
+22528
+23552
+24576
+25600
+26624
+27648
+28672
+29696

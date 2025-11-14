@@ -1,0 +1,32 @@
+# Caso Básico 3: Muitos TLB Hits
+# Acessa apenas algumas páginas repetidamente
+# Com TLB de 8 entradas, todas devem estar na TLB após os primeiros acessos
+# Esperado: Taxa de TLB hits muito alta (>90%)
+
+# Acessa apenas 5 páginas diferentes, repetindo cada uma várias vezes
+0
+1024
+2048
+3072
+4096
+0
+1024
+2048
+3072
+4096
+0
+1024
+2048
+3072
+4096
+0
+1024
+2048
+3072
+4096
+0
+1024
+2048
+3072
+4096
+

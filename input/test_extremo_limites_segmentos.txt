@@ -1,0 +1,28 @@
+# Caso Extremo 5: Endereços nos Limites dos Segmentos
+# Testa acesso aos limites dos segmentos (.text, .data, .bss, .stack)
+# Verifica se a identificação de segmentos funciona corretamente
+# Esperado: Identificação correta dos segmentos
+
+# Limite inferior .text
+0
+# Limite superior .text (4095)
+4095
+# Limite inferior .data (4096)
+4096
+# Limite superior .data (6143)
+6143
+# Limite inferior .bss (6144)
+6144
+# Limite inferior .stack (61440)
+61440
+# Limite superior .stack (65535)
+65535
+# Repete para testar TLB
+0
+4095
+4096
+6143
+6144
+61440
+65535
+

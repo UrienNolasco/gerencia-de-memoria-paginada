@@ -1,0 +1,62 @@
+# Caso Extremo 2: Padrão Circular (Pior Cenário para LRU)
+# Acessa páginas em ciclo: 0, 1, 2, ..., N, 0, 1, 2, ..., N
+# Com N > número de frames, causa muitos page faults
+# Esperado: Cada ciclo completo causa N page faults (onde N > frames)
+
+# Ciclo de 20 páginas (mais que os 16 frames)
+0
+1024
+2048
+3072
+4096
+5120
+6144
+7168
+8192
+9216
+10240
+11264
+12288
+13312
+14336
+15360
+16384
+17408
+# Repete o ciclo 3 vezes
+0
+1024
+2048
+3072
+4096
+5120
+6144
+7168
+8192
+9216
+10240
+11264
+12288
+13312
+14336
+15360
+16384
+17408
+0
+1024
+2048
+3072
+4096
+5120
+6144
+7168
+8192
+9216
+10240
+11264
+12288
+13312
+14336
+15360
+16384
+17408
+
