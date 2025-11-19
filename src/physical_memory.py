@@ -104,7 +104,7 @@ class PhysicalMemory:
         
         return lru_frame
     
-    def allocate_frame(self) -> int:
+    def allocate_frame(self) -> tuple:
         """
         Aloca um frame na memória física.
         
@@ -112,23 +112,27 @@ class PhysicalMemory:
         1. Verifica se há frame livre (valor -1)
         2. Se memória cheia, encontra frame vítima usando LRU
         3. Atualiza frame_access_times com timestamp atual
-        4. Retorna número do frame alocado
+        4. Retorna número do frame alocado e se foi reutilizado
         
         Returns:
-            Número do frame alocado (pode ser um frame livre ou um frame LRU).
+            Tupla (frame_number, was_reused):
+            - frame_number: Número do frame alocado (pode ser um frame livre ou um frame LRU)
+            - was_reused: True se o frame foi reutilizado via LRU, False se era livre
         """
         free_frame = self.find_free_frame()
+        was_reused = False
         
         if free_frame is not None:
             frame_number = free_frame
         else:
             frame_number = self.find_lru_frame()
+            was_reused = True
         
         self.touch_frame(frame_number)
         
         self.frames[frame_number] = 0
         
-        return frame_number
+        return (frame_number, was_reused)
     
     def free_frame(self, frame_number: int):
         """

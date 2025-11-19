@@ -3,6 +3,8 @@
 Este documento explica os diferentes arquivos de teste disponíveis e o que cada um testa no simulador de memória paginada.
 
 ## 📋 Índice de Arquivos de Teste
+Para listar arquivos de teste
+- `python main.py --list`
 
 ### Casos Básicos
 

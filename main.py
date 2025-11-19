@@ -131,9 +131,7 @@ def main():
     input_file = 'input/addresses.txt'
     output_file = 'output/results.txt'
     
-    # Parse de argumentos da linha de comando
     if len(sys.argv) > 1:
-        # Se o primeiro argumento é '--list' ou '-l', lista os arquivos de teste
         if sys.argv[1] in ['--list', '-l', '--help', '-h']:
             show_test_files_menu()
             print("Uso: python main.py [arquivo_entrada] [arquivo_saida]")
@@ -148,7 +146,6 @@ def main():
     if len(sys.argv) > 2:
         output_file = sys.argv[2]
     
-    # Exibe informações do programa
     print("=" * 80)
     print("SIMULADOR DE SISTEMA DE GERÊNCIA DE MEMÓRIA PAGINADA")
     print("=" * 80)
@@ -157,29 +154,25 @@ def main():
     print(f"Arquivo de saída: {output_file}")
     print()
     
-    # Carrega configuração
+
     print("Carregando configuração...")
     config = load_config_from_args()
     
-    # Valida configuração
     if not config.validate():
         print("ERRO: Configuração inválida!")
         print("Verifique os parâmetros do sistema.")
         sys.exit(1)
     
-    # Exibe informações da configuração
     print_config_info(config)
     
-    # Cria instância da MMU
     print("Inicializando MMU...")
     mmu = MemoryManagementUnit(config)
     print("MMU inicializada com sucesso!")
     print()
     
-    # Cria handler de I/O
     io_handler = IOHandler(mmu)
     
-    # Verifica se o arquivo de entrada existe
+    #Se não tiver arquivo de entrada ele vai gerar endereços aleatórios (100 por padrão)
     if not os.path.exists(input_file):
         print(f"ERRO: Arquivo de entrada não encontrado: {input_file}")
         print()
@@ -188,14 +181,13 @@ def main():
             resposta = input().strip().lower()
             if resposta == 's' or resposta == 'sim':
                 print("\nGerando endereços aleatórios...")
-                num_addresses = 100  # Padrão: 100 endereços
+                num_addresses = 100
                 addresses = io_handler.generate_random_addresses(
                     num_addresses,
                     min_address=0,
                     max_address=config.virtual_address_size - 1
                 )
                 
-                # Salva endereços gerados no arquivo de entrada
                 os.makedirs(os.path.dirname(input_file) if os.path.dirname(input_file) else '.', exist_ok=True)
                 with open(input_file, 'w') as f:
                     f.write("# Endereços virtuais gerados automaticamente\n")
@@ -211,12 +203,10 @@ def main():
             print("\n\nExecução cancelada pelo usuário.")
             sys.exit(1)
     
-    # Cria diretório de saída se não existir
     output_dir = os.path.dirname(output_file)
     if output_dir and not os.path.exists(output_dir):
         os.makedirs(output_dir, exist_ok=True)
     
-    # Processa o arquivo de entrada e gera o arquivo de saída
     try:
         print("Iniciando processamento...")
         print()

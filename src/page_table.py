@@ -238,6 +238,56 @@ class PageTable:
                     if level2_table[index2] is not None and isinstance(level2_table[index2], list):
                         level2_table[index2][index3].invalidate()
     
+    def find_page_by_frame(self, frame_number: int) -> Optional[int]:
+        """
+        Encontra qual página virtual está mapeada para um frame físico específico.
+        
+        Este método é usado quando um frame é reutilizado via LRU para invalidar
+        a entrada da página virtual antiga antes de mapear uma nova página.
+        
+        Args:
+            frame_number: Número do frame físico a ser pesquisado.
+            
+        Returns:
+            Número da página virtual mapeada para o frame, ou None se não encontrado.
+        """
+        if self.levels == 1:
+            # Tabela de 1 nível: percorre todas as páginas
+            for page_num in range(self.num_virtual_pages):
+                entry = self.table[page_num]
+                if entry.is_valid() and entry.frame_number == frame_number:
+                    return page_num
+        elif self.levels == 2:
+            # Tabela de 2 níveis: percorre todas as combinações de índices
+            for index1 in range(self.size_level1):
+                if self.table_level1[index1] is not None:
+                    for index2 in range(self.size_level2):
+                        entry = self.table_level1[index1][index2]
+                        if entry.is_valid() and entry.frame_number == frame_number:
+                            # Reconstrói o número da página
+                            bits_level2 = self.config.page_number_bits - (self.config.page_number_bits // 2)
+                            page_num = (index1 << bits_level2) | index2
+                            return page_num
+        elif self.levels == 3:
+            # Tabela de 3 níveis: percorre todas as combinações de índices
+            for index1 in range(self.size_level1):
+                if self.table_level1[index1] is not None:
+                    level2_table = self.table_level1[index1]
+                    for index2 in range(self.size_level2):
+                        if level2_table[index2] is not None and isinstance(level2_table[index2], list):
+                            level3_table = level2_table[index2]
+                            for index3 in range(self.size_level3):
+                                entry = level3_table[index3]
+                                if entry.is_valid() and entry.frame_number == frame_number:
+                                    # Reconstrói o número da página
+                                    bits_per_level = self.config.page_number_bits // 3
+                                    remainder = self.config.page_number_bits % 3
+                                    bits_level2 = bits_per_level + (1 if remainder >= 2 else 0)
+                                    bits_level3 = bits_per_level
+                                    page_num = (index1 << (bits_level2 + bits_level3)) | (index2 << bits_level3) | index3
+                                    return page_num
+        return None
+    
     def get_entry(self, virtual_page_number: int) -> Optional[PageTableEntry]:
         """
         Retorna a entrada da tabela de páginas para uma página virtual específica.

@@ -131,13 +131,25 @@ class MemoryManagementUnit:
             }
         
         # 5. Page Table miss: precisa alocar novo frame
-        # Fluxo: TLB miss → Page Table miss → alocar frame → inserir na Page Table → touch_frame → atualizar TLB → retornar físico
+        # Fluxo: TLB miss → Page Table miss → alocar frame → invalidar página antiga (se reutilizado) → inserir na Page Table → touch_frame → atualizar TLB → retornar físico
         self.page_faults += 1
         page_fault = True
         
         # Aloca um novo frame na memória física
-        # allocate_frame() já chama touch_frame() internamente para atualizar LRU
-        frame_number = self.physical_memory.allocate_frame()
+        # allocate_frame() retorna (frame_number, was_reused) e já chama touch_frame() internamente para atualizar LRU
+        frame_number, was_reused = self.physical_memory.allocate_frame()
+        
+        # Se o frame foi reutilizado via LRU, precisa invalidar a página virtual antiga
+        if was_reused:
+            # Encontra qual página virtual estava mapeada para este frame
+            old_page_number = self.page_table.find_page_by_frame(frame_number)
+            
+            if old_page_number is not None:
+                # Invalida a entrada da página antiga na tabela de páginas
+                self.page_table.invalidate_page(old_page_number)
+                
+                # Remove a entrada da TLB se existir
+                self.tlb.remove_entry(old_page_number)
         
         # Insere o mapeamento na tabela de páginas
         self.page_table.insert_mapping(page_number, frame_number)

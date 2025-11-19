@@ -59,6 +59,20 @@ class TLB:
         self.misses += 1
         return None
     
+    def remove_entry(self, virtual_page_number: int) -> bool:
+        """
+        Remove uma entrada da TLB baseado no número da página virtual.
+        
+        Args:
+            virtual_page_number: Número da página virtual a ser removida.
+            
+        Returns:
+            True se a entrada foi encontrada e removida, False caso contrário.
+        """
+        initial_size = len(self.entries)
+        self.entries = [e for e in self.entries if e.virtual_page_number != virtual_page_number]
+        return len(self.entries) < initial_size
+    
     def insert(self, virtual_page_number: int, frame_number: int):
         """
         Insere uma tradução na TLB usando política FIFO.
