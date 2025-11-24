@@ -1,0 +1,39 @@
+# Teste de Validação da Correção LRU
+# Este teste força substituições LRU para validar que:
+# 1. Páginas antigas são invalidadas na tabela de páginas
+# 2. Entradas da TLB são removidas quando páginas são substituídas
+# 3. Não há múltiplas páginas apontando para o mesmo frame
+
+# Acessa 20 páginas diferentes (mais que os 16 frames disponíveis)
+# Isso força substituições via LRU
+
+# Páginas 0-15 (preenche todos os 16 frames)
+0
+1024
+2048
+3072
+4096
+5120
+6144
+7168
+8192
+9216
+10240
+11264
+12288
+13312
+14336
+15360
+
+# Páginas 16-19 (forçam substituição LRU)
+16384
+17408
+18432
+19456
+
+# Acessa novamente a página 0 (deve estar na memória ainda)
+0
+
+# Acessa página 20 (força mais uma substituição)
+20480
+
