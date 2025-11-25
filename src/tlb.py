@@ -30,11 +30,8 @@ class TLB:
         self.config = config
         self.max_size = config.tlb_size  # Tamanho máximo da TLB
         
-        # Lista de entradas da TLB (FIFO: primeiro elemento é o mais antigo)
-        # Usamos lista simples do Python - FIFO é implementado naturalmente pela ordem
-        self.entries = []  # Lista de TLBEntry
+        self.entries = []  # Lista de TLBEntry 
         
-        # Contadores de estatísticas
         self.hits = 0  # Número de TLB hits
         self.misses = 0  # Número de TLB misses
     
@@ -48,14 +45,14 @@ class TLB:
         Returns:
             Número do frame físico se encontrado (TLB hit), None caso contrário (TLB miss).
         """
-        # Procura a entrada na TLB
+        # procura a entrada na TLB
         for entry in self.entries:
             if entry.matches(virtual_page_number):
-                # TLB hit: tradução encontrada
+                # tradução encontrada
                 self.hits += 1
                 return entry.frame_number
         
-        # TLB miss: tradução não encontrada
+        # tradução não encontrada
         self.misses += 1
         return None
     
@@ -85,19 +82,17 @@ class TLB:
             virtual_page_number: Número da página virtual.
             frame_number: Número do frame físico correspondente.
         """
-        # Verifica se já existe uma entrada para esta página virtual
-        # Se existir, remove-a para atualizar (evita duplicatas)
+        # verifica se já existe uma entrada para esta página virtual
         self.entries = [e for e in self.entries if e.virtual_page_number != virtual_page_number]
         
-        # Cria nova entrada
+        # cria nova entrada
         new_entry = TLBEntry(virtual_page_number, frame_number)
-        
-        # Verifica se a TLB está cheia
+
         if len(self.entries) >= self.max_size:
-            # TLB cheia: remove entrada mais antiga (primeiro elemento) - FIFO
+            # remove entrada mais antiga (primeiro elemento) - FIFO
             self.entries.pop(0)
         
-        # Adiciona nova entrada no final (mais recente)
+        # adiciona nova entrada no final (mais recente)
         self.entries.append(new_entry)
     
     def is_full(self) -> bool:

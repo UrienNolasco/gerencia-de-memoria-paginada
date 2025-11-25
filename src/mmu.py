@@ -46,12 +46,12 @@ class MemoryManagementUnit:
         
         Fluxo completo:
         1. Identifica o segmento
-        2. Extrai página e offset usando operações de bits
+        2. Extrai página e offset
         3. Consulta TLB (TLB hit → retorna frame)
-        4. Se TLB miss: consulta Page Table (Page Table hit → retorna frame)
-        5. Se Page Table miss: aloca novo frame, atualiza Page Table
+        4. Se TLB miss: consulta Page Table
+        5. Se Page Table miss: aloca novo frame e atualiza Page Table
         6. Atualiza TLB com a tradução
-        7. CRÍTICO: Chama touch_frame() para atualizar LRU
+        7. Chama touch_frame() para atualizar LRU
         8. Retorna endereço físico
         
         Args:
@@ -69,10 +69,10 @@ class MemoryManagementUnit:
         """
         self.total_translations += 1
         
-        # 1. Identifica o segmento
+        #Identifica o segmento
         segment = self.segment_manager.get_segment(virtual_address)
         
-        # Valida se o endereço está no espaço virtual válido
+        # Valida se o espaço virtual é valido
         if not self.segment_manager.is_valid_address(virtual_address):
             return {
                 'physical_address': None,
@@ -85,17 +85,16 @@ class MemoryManagementUnit:
                 'error': 'Endereço virtual inválido'
             }
         
-        # 2. Extrai página e offset usando operações de bits (não divisão/módulo)
+        #Aqui a gente extrai página e offset usando operações em bits
         page_number = self.config.get_page_number(virtual_address)
         offset = self.config.get_offset(virtual_address)
         
-        # 3. Consulta TLB primeiro
+        #TLB primeiro
         frame_number = self.tlb.lookup(page_number)
         tlb_hit = frame_number is not None
         page_fault = False
         
         if tlb_hit:
-            # TLB hit: tradução encontrada na TLB
             # Fluxo: TLB hit → touch_frame → retornar físico
             self.physical_memory.touch_frame(frame_number)
             physical_address = (frame_number * self.config.page_size) + offset
@@ -110,11 +109,10 @@ class MemoryManagementUnit:
                 'page_fault': False
             }
         
-        # 4. TLB miss: consulta Page Table
+        #TLB miss: consulta Page Table
         frame_number = self.page_table.lookup(page_number)
         
         if frame_number is not None:
-            # Page Table hit: tradução encontrada na tabela de páginas
             # Fluxo: TLB miss → Page Table hit → touch_frame → atualizar TLB → retornar físico
             self.physical_memory.touch_frame(frame_number)
             self.tlb.insert(page_number, frame_number)
@@ -130,34 +128,27 @@ class MemoryManagementUnit:
                 'page_fault': False
             }
         
-        # 5. Page Table miss: precisa alocar novo frame
-        # Fluxo: TLB miss → Page Table miss → alocar frame → invalidar página antiga (se reutilizado) → inserir na Page Table → touch_frame → atualizar TLB → retornar físico
+        #Page Table miss: precisa alocar novo frame
         self.page_faults += 1
         page_fault = True
         
-        # Aloca um novo frame na memória física
-        # allocate_frame() retorna (frame_number, was_reused) e já chama touch_frame() internamente para atualizar LRU
+        # Aloca um novo frame na memória física e atualiza LRU
         frame_number, was_reused = self.physical_memory.allocate_frame()
         
-        # Se o frame foi reutilizado via LRU, precisa invalidar a página virtual antiga
+        # Se o frame foi reutilizado via LRU, invalida a página virtual antiga
         if was_reused:
-            # Encontra qual página virtual estava mapeada para este frame
+            # Aqui encontra qual página virtual estava mapeada para o frame
             old_page_number = self.page_table.find_page_by_frame(frame_number)
             
             if old_page_number is not None:
-                # Invalida a entrada da página antiga na tabela de páginas
                 self.page_table.invalidate_page(old_page_number)
                 
-                # Remove a entrada da TLB se existir
                 self.tlb.remove_entry(old_page_number)
         
-        # Insere o mapeamento na tabela de páginas
         self.page_table.insert_mapping(page_number, frame_number)
         
-        # Atualiza a TLB com a nova tradução
         self.tlb.insert(page_number, frame_number)
         
-        # Calcula o endereço físico
         physical_address = (frame_number * self.config.page_size) + offset
         
         return {

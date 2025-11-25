@@ -51,11 +51,11 @@ class SegmentManager:
         self.bss_start = self.data_end + 1
         self.bss_end = self.stack_start - 1
         
-        # Calcula o tamanho do segmento .bss
+        # tamanho do segmento .bss
         if self.bss_start <= self.bss_end:
             self.bss_size = self.bss_end - self.bss_start + 1
         else:
-            # Se não houver espaço para .bss (sobreposição), reduz .bss para 0
+            # se não houver espaço para .bss reduz a 0
             self.bss_size = 0
             self.bss_start = self.data_end + 1
             self.bss_end = self.data_end

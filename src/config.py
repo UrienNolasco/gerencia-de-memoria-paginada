@@ -21,11 +21,11 @@ class Config:
         self.offset_mask = 0  
         self.page_number_mask = 0  
         
-        # Valores para tabelas multinível
-        self.bits_per_level = 0  # Número de bits por nível da tabela de páginas
-        self.entries_per_table = 0  # Número de entradas por tabela (2^bits_per_level)
-        self.level_masks = []  # Máscaras para extrair índice de cada nível
-        self.level_shifts = []  # Shifts para extrair índice de cada nível
+        
+        self.bits_per_level = 0  # numero de bits por nivel da tabela de paginas
+        self.entries_per_table = 0  # numero de entradas por tabela (2^bits_per_level)
+        self.level_masks = []  # mascaras para extrair indice de cada nivel
+        self.level_shifts = []  # shifts para extrair indice de cada nivel
         
         self.virtual_address_size = 0  
         self.physical_memory_size = 0  
@@ -64,14 +64,14 @@ class Config:
         self.stack_segment_bits = stack_segment_bits
         self.page_table_levels = page_table_levels
         
-        # Calcula valores em unidades (não em bits)
+        # calcula valores em unidades (nao em bits)
         self.virtual_address_size = 2 ** virtual_address_bits
         self.physical_memory_size = 2 ** physical_memory_bits
         self.page_size = 2 ** page_size_bits
         self.tlb_size = 2 ** tlb_size_bits
         self.num_frames = self.physical_memory_size // self.page_size
         
-        # Pré-calcula valores para operações de bits
+            # Pré-calcula valores para operações de bits
         self._calculate_bit_operations()
         
     def _calculate_bit_operations(self):
@@ -79,24 +79,19 @@ class Config:
         Pré-calcula máscaras e valores para operações de bits otimizadas.
         Isso evita usar divisão/módulo durante a tradução de endereços.
         """
-        # O offset usa o mesmo número de bits que o tamanho da página
-        # Exemplo: se page_size = 4096 (2^12), então offset_bits = 12
+        # o offset usa o mesmo numero de bits que o tamanho da pagina
         self.offset_bits = self.page_size_bits
         
-        # O número da página usa o restante dos bits
-        # Exemplo: se virtual_address_bits = 32 e offset_bits = 12, então page_number_bits = 20
+        # o numero da pagina usa o restante dos bits
         self.page_number_bits = self.virtual_address_bits - self.offset_bits
         
-        # Máscara para extrair o offset: (2^offset_bits) - 1
-        # Exemplo: se offset_bits = 12, então offset_mask = 0xFFF (4095)
+        # mascaras para extrair o offset: (2^offset_bits) - 1
         self.offset_mask = (1 << self.offset_bits) - 1
         
-        # Máscara para extrair o número da página: todos os bits exceto o offset
-        # Na prática, não precisamos dessa máscara se usarmos shift right
-        # Mas podemos calcular para referência
+        # mascaras para extrair o numero da pagina: todos os bits exceto o offset
         self.page_number_mask = ((1 << self.page_number_bits) - 1) << self.offset_bits
         
-        # Pré-calcula valores para tabelas multinível
+        # pré-calcula valores para tabelas multinível
         self._calculate_multilevel_bits()
     
     def _calculate_multilevel_bits(self):
@@ -114,55 +109,43 @@ class Config:
         Para 3 níveis: divide page_number_bits em 3 partes iguais (ou quase iguais)
         """
         if self.page_table_levels == 1:
-            # Tabela de 1 nível: não precisa de cálculos especiais
             self.bits_per_level = self.page_number_bits
             self.entries_per_table = 2 ** self.bits_per_level
             self.level_masks = []
             self.level_shifts = []
         elif self.page_table_levels == 2:
-            # Tabela de 2 níveis: divide page_number_bits em 2 partes
             # Exemplo: se page_number_bits = 20, então nível 1 usa 10 bits, nível 2 usa 10 bits
             bits_level1 = self.page_number_bits // 2
             bits_level2 = self.page_number_bits - bits_level1  # Restante
             
-            self.bits_per_level = bits_level1  # Para referência (nível 1)
-            self.entries_per_table = 2 ** bits_level1  # Tabelas de nível 1 têm 2^bits_level1 entradas
+            self.bits_per_level = bits_level1 
+            self.entries_per_table = 2 ** bits_level1  
             
-            # Máscaras e shifts para cada nível
-            # Nível 1: bits mais significativos
-            shift_level1 = bits_level2  # Nível 1 está nos bits mais altos
+            shift_level1 = bits_level2  
             mask_level1 = ((1 << bits_level1) - 1) << shift_level1
             
-            # Nível 2: bits menos significativos
-            shift_level2 = 0  # Nível 2 está nos bits mais baixos
+            shift_level2 = 0  
             mask_level2 = (1 << bits_level2) - 1
             
             self.level_masks = [mask_level1, mask_level2]
             self.level_shifts = [shift_level1, shift_level2]
         elif self.page_table_levels == 3:
-            # Tabela de 3 níveis: divide page_number_bits em 3 partes aproximadamente iguais
-            # Exemplo: se page_number_bits = 20, então cada nível usa ~7 bits
             bits_per_level = self.page_number_bits // 3
             remainder = self.page_number_bits % 3
             
-            # Distribui o resto: primeiro nível recebe bits extras
             bits_level1 = bits_per_level + (1 if remainder >= 1 else 0)
             bits_level2 = bits_per_level + (1 if remainder >= 2 else 0)
             bits_level3 = bits_per_level
             
-            self.bits_per_level = bits_level1  # Para referência
-            self.entries_per_table = 2 ** bits_level1  # Tabelas têm aproximadamente esse número de entradas
+            self.bits_per_level = bits_level1  
+            self.entries_per_table = 2 ** bits_level1  
             
-            # Máscaras e shifts para cada nível
-            # Nível 1: bits mais significativos
             shift_level1 = bits_level2 + bits_level3
             mask_level1 = ((1 << bits_level1) - 1) << shift_level1
             
-            # Nível 2: bits intermediários
             shift_level2 = bits_level3
             mask_level2 = ((1 << bits_level2) - 1) << shift_level2
-            
-            # Nível 3: bits menos significativos
+
             shift_level3 = 0
             mask_level3 = (1 << bits_level3) - 1
             
@@ -187,11 +170,10 @@ class Config:
             Lista com os índices para cada nível (em ordem: nível 1, nível 2, ...).
         """
         if self.page_table_levels == 1:
-            # Tabela de 1 nível: retorna apenas o page_number
+            # retorna apenas o page_number
             return [page_number]
         elif self.page_table_levels == 2:
-            # Tabela de 2 níveis: divide em 2 índices usando shifts e máscaras
-            # Nível 1: bits mais significativos
+            # divide em 2 índices usando shifts e máscaras
             bits_level1 = self.page_number_bits // 2
             bits_level2 = self.page_number_bits - bits_level1
             
@@ -199,18 +181,18 @@ class Config:
             index2 = page_number & ((1 << bits_level2) - 1)
             return [index1, index2]
         elif self.page_table_levels == 3:
-            # Tabela de 3 níveis: divide em 3 índices
+            # divide em 3 índices
             bits_per_level = self.page_number_bits // 3
             remainder = self.page_number_bits % 3
             bits_level1 = bits_per_level + (1 if remainder >= 1 else 0)
             bits_level2 = bits_per_level + (1 if remainder >= 2 else 0)
             bits_level3 = bits_per_level
             
-            # Nível 1: bits mais significativos
+            # bits mais significativos
             index1 = (page_number >> (bits_level2 + bits_level3)) & ((1 << bits_level1) - 1)
-            # Nível 2: bits intermediários
+            # bits intermediários
             index2 = (page_number >> bits_level3) & ((1 << bits_level2) - 1)
-            # Nível 3: bits menos significativos
+            # bits menos significativos
             index3 = page_number & ((1 << bits_level3) - 1)
             return [index1, index2, index3]
         else:
@@ -248,16 +230,12 @@ class Config:
         Returns:
             Tamanho do segmento .bss em bits
         """
-        # O .bss é calculado como o restante do espaço virtual
-        # após .text, .data e .stack
+        # .bss é calculado como o restante do espaço virtual  depois do .text, .data e .stack
         used_bits = max(
             self.text_segment_bits,
             self.data_segment_bits,
             self.stack_segment_bits
         )
-        # Simplificação: .bss ocupa o restante do espaço virtual
-        # Em uma implementação real, precisaríamos calcular os limites exatos
-        # Por enquanto, assumimos que .bss tem o mesmo tamanho dos outros segmentos
         return self.virtual_address_bits - used_bits
     
     def validate(self) -> bool:
@@ -267,15 +245,12 @@ class Config:
         Returns:
             True se válido, False caso contrário
         """
-        # Espaço virtual deve ser maior ou igual ao físico
         if self.virtual_address_size < self.physical_memory_size:
             return False
         
-        # Tamanho da página deve dividir a memória física
         if self.physical_memory_size % self.page_size != 0:
             return False
         
-        # Níveis da tabela de páginas devem ser 1, 2 ou 3
         if self.page_table_levels not in [1, 2, 3]:
             return False
         

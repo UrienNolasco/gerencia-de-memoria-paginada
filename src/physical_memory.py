@@ -23,9 +23,9 @@ class PhysicalMemory:
         Args:
             num_frames: Número de frames (molduras) na memória física.
         """
-        self.frames = [-1] * num_frames  # Inicializa todos os frames como livres (-1)
+        self.frames = [-1] * num_frames  # inicializa todos os frames como livres (-1)
         
-        self.frame_access_times = [0] * num_frames # Timestamp de acesso de cada frame
+        self.frame_access_times = [0] * num_frames # timestamp de acesso de cada frame
         
         self.global_time = 0
         
@@ -91,13 +91,12 @@ class PhysicalMemory:
         Returns:
             Número do frame LRU (menos recentemente usado).
         """
-        # Encontra o frame com menor timestamp (apenas frames ocupados)
+        # encontra o frame com menor timestamp (apenas frames ocupados)
         min_time = float('inf')
         lru_frame = 0
         
         for i in range(self.num_frames):
-            # Ignora frames livres (-1), pois eles não devem ser substituídos
-            # Considera apenas frames ocupados
+            # ignora frames livres (-1), pois eles não devem ser substituídos
             if self.frames[i] != -1 and self.frame_access_times[i] < min_time:
                 min_time = self.frame_access_times[i]
                 lru_frame = i

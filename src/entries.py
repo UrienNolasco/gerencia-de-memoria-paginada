@@ -18,8 +18,8 @@ class PageTableEntry:
             frame_number: Número do frame (moldura) físico. -1 indica que a entrada está livre/inválida.
             valid: Bit de validade. True se a entrada contém um mapeamento válido.
         """
-        self.frame_number = frame_number  # Número do frame físico (-1 se livre)
-        self.valid = valid  # Bit de validade (True se válido, False se inválido)
+        self.frame_number = frame_number  # numero do frame fisico (-1 se livre)
+        self.valid = valid  # bit de validade (True se válido, False se inválido)
     
     def is_valid(self) -> bool:
         """
@@ -76,8 +76,8 @@ class TLBEntry:
             virtual_page_number: Número da página virtual.
             frame_number: Número do frame físico correspondente.
         """
-        self.virtual_page_number = virtual_page_number  # Número da página virtual
-        self.frame_number = frame_number  # Número do frame físico correspondente
+        self.virtual_page_number = virtual_page_number  # numero da pagina virtual
+        self.frame_number = frame_number  # numero do frame fisico correspondente
     
     def matches(self, virtual_page_number: int) -> bool:
         """

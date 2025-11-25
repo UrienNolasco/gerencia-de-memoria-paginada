@@ -44,19 +44,15 @@ class IOHandler:
         try:
             with open(file_path, 'r', encoding='utf-8') as f:
                 for line_num, line in enumerate(f, 1):
-                    # Remove espaços em branco e quebra de linha
                     line = line.strip()
                     
-                    # Ignora linhas vazias e comentários
                     if not line or line.startswith('#'):
                         continue
                     
                     try:
-                        # Tenta converter para inteiro
                         address = int(line)
                         addresses.append(address)
                     except ValueError:
-                        # Ignora linhas inválidas (mas poderia logar um aviso)
                         print(f"Aviso: Linha {line_num} ignorada (não é um número): {line}")
                         continue
         
@@ -86,7 +82,6 @@ class IOHandler:
         if max_address is None:
             max_address = self.mmu.config.virtual_address_size - 1
         
-        # Garante que min_address e max_address estão dentro do espaço virtual válido
         min_address = max(0, min_address)
         max_address = min(max_address, self.mmu.config.virtual_address_size - 1)
         
@@ -114,12 +109,10 @@ class IOHandler:
         """
         try:
             with open(file_path, 'w', encoding='utf-8') as f:
-                # Cabeçalho
                 f.write("=" * 80 + "\n")
                 f.write("SIMULADOR DE SISTEMA DE GERÊNCIA DE MEMÓRIA PAGINADA\n")
                 f.write("=" * 80 + "\n\n")
                 
-                # Seção 1: Traduções de endereços
                 f.write("SEÇÃO 1: TRADUÇÕES DE ENDEREÇOS VIRTUAIS\n")
                 f.write("-" * 80 + "\n")
                 f.write(f"{'Endereço Virtual':<20} {'Segmento':<15} {'Endereço Físico':<20} "
@@ -141,7 +134,6 @@ class IOHandler:
                 
                 f.write("\n")
                 
-                # Seção 2: Estatísticas
                 f.write("SEÇÃO 2: ESTATÍSTICAS\n")
                 f.write("-" * 80 + "\n")
                 stats = self.mmu.get_statistics()
@@ -163,7 +155,6 @@ class IOHandler:
                 f.write(f"  Entradas válidas: {stats['page_table']['valid_entries']}\n")
                 f.write("\n")
                 
-                # Seção 3: Conteúdo da TLB
                 f.write("SEÇÃO 3: CONTEÚDO DA TLB\n")
                 f.write("-" * 80 + "\n")
                 tlb_contents = self.mmu.get_tlb_contents()
@@ -178,14 +169,12 @@ class IOHandler:
                     f.write("TLB vazia.\n")
                 f.write("\n")
                 
-                # Seção 4: Conteúdo da Tabela de Páginas
                 f.write("SEÇÃO 4: CONTEÚDO DA TABELA DE PÁGINAS\n")
                 f.write("-" * 80 + "\n")
                 f.write("(Valores -1 indicam entradas livres/inválidas)\n")
                 f.write("-" * 80 + "\n")
                 page_table_contents = self.mmu.get_page_table_contents()
                 
-                # Agrupa em linhas de 10 colunas para facilitar leitura
                 entries_per_line = 10
                 for i in range(0, len(page_table_contents), entries_per_line):
                     chunk = page_table_contents[i:i+entries_per_line]
@@ -196,14 +185,12 @@ class IOHandler:
                     f.write(" ".join(f"{v:>6}" for v in values) + "\n")
                 f.write("\n")
                 
-                # Seção 5: Conteúdo da Memória Física
                 f.write("SEÇÃO 5: CONTEÚDO DA MEMÓRIA FÍSICA\n")
                 f.write("-" * 80 + "\n")
                 f.write("(Valores -1 indicam frames livres)\n")
                 f.write("-" * 80 + "\n")
                 physical_memory_contents = self.mmu.get_physical_memory_contents()
                 
-                # Agrupa em linhas de 10 colunas para facilitar leitura
                 for i in range(0, len(physical_memory_contents), entries_per_line):
                     chunk = physical_memory_contents[i:i+entries_per_line]
                     values = [str(v) for v in chunk]
@@ -233,10 +220,8 @@ class IOHandler:
         translations = []
         
         for virtual_address in addresses:
-            # Traduz o endereço usando a MMU
             result = self.mmu.translate_address(virtual_address)
             
-            # Adiciona o endereço virtual ao resultado
             result['virtual_address'] = virtual_address
             
             translations.append(result)
@@ -251,7 +236,6 @@ class IOHandler:
             input_file: Caminho para o arquivo de entrada com endereços virtuais.
             output_file: Caminho para o arquivo de saída com resultados.
         """
-        # Lê endereços do arquivo de entrada
         addresses = self.read_addresses_from_file(input_file)
         
         if not addresses:
@@ -260,15 +244,12 @@ class IOHandler:
         
         print(f"Processando {len(addresses)} endereços virtuais...")
         
-        # Processa os endereços
         translations = self.process_addresses(addresses)
         
-        # Escreve os resultados no arquivo de saída
         self.write_results_to_file(output_file, translations)
         
         print(f"Resultados escritos em: {output_file}")
         
-        # Exibe estatísticas no console
         stats = self.mmu.get_statistics()
         print(f"\nEstatísticas:")
         print(f"  Total de traduções: {stats['total_translations']}")
